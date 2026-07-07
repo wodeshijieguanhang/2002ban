@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>同学录 - 首页</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .navbar h1 { font-size: 20px; }
+        .navbar .user-info { display: flex; align-items: center; gap: 15px; font-size: 14px; flex-wrap: wrap; }
+        .badge { background: #ffd700; color: #333; padding: 2px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+        .btn-logout {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: background 0.2s;
+        }
+        .btn-logout:hover { background: rgba(255,255,255,0.3); }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+        .card h3 {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f2f5;
+        }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .contact-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f2f5;
+            font-size: 14px;
+        }
+        .contact-item .name { font-weight: 600; color: #333; }
+        .contact-item .info { color: #666; font-size: 13px; }
+        .action-btn {
+            display: block;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            color: white;
+            margin-bottom: 10px;
+            transition: transform 0.2s;
+        }
+        .action-btn:hover { transform: translateY(-2px); }
+        .action-btn.upload { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .action-btn.contact { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .action-btn.avatar { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: #333; }
+        .action-btn.admin { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); color: #333; }
+        .footer-text { margin-top: 20px; font-size: 12px; color: #aaa; text-align: center; }
+        .input-group { margin-bottom: 10px; }
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        .input-group label { display: block; font-weight: 600; color: #555; margin-bottom: 5px; font-size: 14px; }
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>📖 同学录</h1>
+        <div class="user-info">
+            <span>👋 {{ username }}</span>
+            {% if is_admin %}<span class="badge">管理员</span>{% endif %}
+            <a href="{{ url_for('logout') }}" class="btn-logout">退出</a>
+        </div>
+    </nav>
+    <div class="container">
+        <div class="grid-2">
+            <div class="card">
+                <h3>👥 联系同学</h3>
+                {% if contacts %}
+                    {% for user, info in contacts.items() %}
+                    <div class="contact-item">
+                        <span class="name">{{ user }}</span>
+                        <span class="info">
+                            {% if info.qq %}QQ:{{ info.qq }}{% endif %}
+                            {% if info.wechat %} 微信:{{ info.wechat }}{% endif %}
+                            {% if info.phone %} 电话:{{ info.phone }}{% endif %}
+                            {% if info.other %} {{ info.other }}{% endif %}
+                        </span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p style="color:#999;font-size:14px;">暂无同学信息</p>
+                {% endif %}
+            </div>
+            <div class="card">
+                <h3>⚡ 操作</h3>
+                <div>
+                    <a href="{{ url_for('upload_photo') }}" class="action-btn upload">📤 上传图片</a>
+                    <a href="{{ url_for('register') }}" class="action-btn avatar">📸 上传自拍照（用于身份验证）</a>
+                    <button class="action-btn contact" onclick="showContactForm()">✏️ 更新联系方式</button>
+                    {% if is_admin %}
+                    <a href="{{ url_for('admin_panel') }}" class="action-btn admin">📋 管理员审核</a>
+                    {% endif %}
+                    <div class="footer-text">如有问题请联系 QQ：3960545079</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 联系方式弹窗 -->
+    <div id="contactModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:999;align-items:center;justify-content:center;">
+        <div style="background:white;padding:30px;border-radius:16px;max-width:400px;width:90%;">
+            <h3 style="margin-bottom:15px;">✏️ 更新联系方式</h3>
+            <form id="contactForm" method="POST" action="{{ url_for('update_contact') }}">
+                <div class="input-group"><label>QQ</label><input type="text" name="qq" placeholder="QQ号"></div>
+                <div class="input-group"><label>微信</label><input type="text" name="wechat" placeholder="微信号"></div>
+                <div class="input-group"><label>电话</label><input type="text" name="phone" placeholder="电话号码"></div>
+                <div class="input-group"><label>其他</label><input type="text" name="other" placeholder="其他联系方式"></div>
+                <button type="submit" class="btn-submit">保存</button>
+                <button type="button" onclick="closeContactForm()" style="width:100%;padding:10px;background:#eee;border:none;border-radius:8px;margin-top:10px;cursor:pointer;">取消</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function showContactForm() { document.getElementById('contactModal').style.display = 'flex'; }
+        function closeContactForm() { document.getElementById('contactModal').style.display = 'none'; }
+        document.getElementById('contactModal').addEventListener('click', function(e) {
+            if (e.target === this) closeContactForm();
+        });
+    </script>
+</body>
+</html>

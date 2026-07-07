@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>上传照片 - 同学录</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            max-width: 500px;
+            width: 100%;
+            padding: 35px 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        }
+        h1 { font-size: 24px; color: #333; margin-bottom: 6px; }
+        .subtitle { font-size: 14px; color: #888; margin-bottom: 25px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+        .form-group input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            box-sizing: border-box;
+            background: #fafafa;
+        }
+        .form-group input[type="file"]:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-top: 6px;
+            flex-wrap: wrap;
+        }
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: normal;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .radio-group input[type="radio"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: #f0f2f5;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-weight: normal;
+        }
+        .checkbox-group label:hover { background: #e0e4ea; }
+        .checkbox-group input[type="checkbox"] {
+            width: 14px;
+            height: 14px;
+            cursor: pointer;
+        }
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 6px;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .error {
+            color: #e74c3c;
+            font-size: 14px;
+            padding: 10px;
+            background: #fde8e8;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+            color: #667eea;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .back-link:hover { text-decoration: underline; }
+        .footer {
+            margin-top: 20px;
+            font-size: 12px;
+            color: #aaa;
+            text-align: center;
+        }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📤 上传照片</h1>
+        <p class="subtitle">上传照片到同学录相册</p>
+
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="photo">选择照片</label>
+                <input type="file" id="photo" name="photo" accept="image/*" required>
+            </div>
+
+            <div class="form-group">
+                <label>权限设置</label>
+                <div class="radio-group">
+                    <label>
+                        <input type="radio" name="is_public" value="public" checked onchange="toggleUsers()">
+                        🌍 公开
+                    </label>
+                    <label>
+                        <input type="radio" name="is_public" value="private" onchange="toggleUsers()">
+                        🔒 限制
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group hidden" id="userSelectGroup">
+                <label>选择可查看的同学</label>
+                <div class="checkbox-group">
+                    {% for user in all_users %}
+                    <label>
+                        <input type="checkbox" name="allowed_users" value="{{ user }}">
+                        {{ user }}
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <button type="submit" class="btn">📤 确认上传</button>
+        </form>
+
+        <a href="{{ url_for('index') }}" class="back-link">← 返回首页</a>
+        <div class="footer">如有问题请联系 QQ：3960545079</div>
+    </div>
+
+    <script>
+        function toggleUsers() {
+            const group = document.getElementById('userSelectGroup');
+            const privateRadio = document.querySelector('input[name="is_public"][value="private"]');
+            if (privateRadio && privateRadio.checked) {
+                group.classList.remove('hidden');
+            } else {
+                group.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>

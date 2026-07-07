@@ -1,0 +1,68 @@
+cat > ~/storage/shared/服务器永不炸永不出问题/templates/admin_panel.html << 'EOF'
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>管理员审核</title>
+    <style>
+        body { font-family: system-ui; background: #f0f2f5; padding: 20px; }
+        .container { max-width: 800px; margin: auto; }
+        .header { background: white; padding: 20px; border-radius: 16px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .card { background: white; padding: 20px; border-radius: 16px; margin-bottom: 16px; display: flex; align-items: center; gap: 16px; border-left: 4px solid #ffc107; }
+        .avatar { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; background: #e0e0e0; }
+        .info { flex: 1; }
+        .name { font-weight: 600; font-size: 18px; }
+        .detail { color: #888; font-size: 13px; }
+        .btn { padding: 8px 16px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        .btn-confirm { background: #4caf50; color: white; }
+        .btn-reject { background: #f44336; color: white; }
+        .btn-resend { background: #ff9800; color: white; }
+        .empty { text-align: center; padding: 60px; color: #999; background: white; border-radius: 16px; }
+        .stats span { background: white; padding: 6px 16px; border-radius: 20px; }
+        .footer { text-align: center; color: #aaa; margin-top: 20px; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 管理员审核</h1>
+            <a href="{{ url_for('index') }}" style="color:#667eea;">← 返回首页</a>
+        </div>
+        <div class="stats"><span>⏳ 待审核: {{ pending_users|length }}</span></div>
+        {% if pending_users %}
+            {% for user in pending_users %}
+            <div class="card">
+                <img class="avatar" src="{{ PHOTOS_BASE_URL }}/{{ user.avatar }}" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2280%22 height=%2280%22%3E%3Crect width=%2280%22 height=%2280%22 fill=%22%23ccc%22/%3E%3Ctext x=%2240%22 y=%2245%22 text-anchor=%22middle%22 fill=%22%23999%22 font-size=%2230%22%3E👤%3C/text%3E%3C/svg%3E'">
+                <div class="info">
+                    <div class="name">{{ user.username }}</div>
+                    <div class="detail">📸 {{ user.avatar }}</div>
+                    <div class="detail">⏰ {{ user.upload_time }}</div>
+                </div>
+                <div>
+                    <button class="btn btn-confirm" onclick="act('confirm','{{ user.username }}')">✅ 通过</button>
+                    <button class="btn btn-resend" onclick="act('resend','{{ user.username }}')">📤 重发</button>
+                    <button class="btn btn-reject" onclick="act('reject','{{ user.username }}')">❌ 拒绝</button>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty">🎉 暂无待审核用户</div>
+        {% endif %}
+        <div class="footer">如有问题请联系 QQ：3960545079</div>
+    </div>
+    <script>
+        async function act(action, username) {
+            if (!confirm(`确认操作：${action} ${username}？`)) return;
+            const resp = await fetch(`/admin/${action}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username })
+            });
+            const data = await resp.json();
+            alert(data.message || data.error);
+            if (data.success) location.reload();
+        }
+    </script>
+</body>
+</html>
+EOF
